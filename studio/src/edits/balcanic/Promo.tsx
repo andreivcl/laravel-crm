@@ -17,7 +17,7 @@ export const FRAMES = Math.round((CLIP + END) * FPS);
 type W = { w: string; start: number; end: number };
 const WORDS = words as W[];
 const GOLD = "#f5c542";
-const KEY = /^(vineri|4|decembrie|iulian|pui|orchestră|balcanic|zori|incendiară|weekend)/i;
+const KEY = /^(vineri|4|decembrie|iulian|pui|orchestră|balkanik|zori|incendiară|weekend)/i;
 const at = (match: string) => WORDS.find((w) => w.w.toLowerCase().startsWith(match))!.start;
 
 const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
@@ -25,7 +25,7 @@ const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
 /** Zoom: slow push across the whole clip + quick punch-ins on the key beats. */
 const zoomAt = (t: number) => {
   const base = interpolate(t, [0, CLIP], [1.2, 1.32]);
-  const punches = [at("iulian"), at("balcanic"), at("zori"), at("incendiar")];
+  const punches = [at("iulian"), at("balkanik"), at("zori"), at("incendiar")];
   let punch = 0;
   for (const p of punches) {
     const inK = interpolate(t, [p - 0.05, p + 0.18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
@@ -128,12 +128,12 @@ const EndCard: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: `rgba(8,6,4,${0.72 * k})`, backdropFilter: `blur(${14 * k}px)`, alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", opacity: k, translate: `0px ${(1 - k) * 30}px` }}>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 64, letterSpacing: "0.3em", color: GOLD }}>BALCANIC</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 64, letterSpacing: "0.3em", color: GOLD }}>BALKANIK</div>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 108, color: "#fff", lineHeight: 1.05, marginTop: 24 }}>
           VINERI
           <br />4 DECEMBRIE
         </div>
-        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 72, color: GOLD, marginTop: 24 }}>Iulian Pui &amp; orchestra</div>
+        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 72, color: GOLD, marginTop: 24 }}>Iulian Puiu &amp; orchestra</div>
         <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 44, color: "#fff", marginTop: 40, letterSpacing: "0.12em" }}>TE AȘTEPTĂM!</div>
       </div>
     </AbsoluteFill>
