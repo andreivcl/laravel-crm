@@ -7,8 +7,9 @@ import words from "./words.json";
 
 /**
  * Second Balkanik promo (client footage, Romanian): she admires the Christmas
- * tree, turns to camera, announces Saturday night. Festive treatment: snow,
- * sparkles on the tree, a zoom-whip on the turn, a beat that drops there.
+ * tree, turns to camera, announces Saturday night. Sparkles on the tree, a
+ * zoom-whip on the turn, a beat that drops there. (Snow removed at the client's request;
+ * the <Snow> component is kept for other edits.)
  */
 export const FPS = 30;
 const CLIP = 14.0;
@@ -60,7 +61,7 @@ const FLAKES = (() => {
   const r = rng(12);
   return new Array(90).fill(0).map(() => ({ x: r() * 1080, y: r() * 1920, v: 60 + r() * 120, s: 3 + r() * 9, sway: 10 + r() * 30, ph: r() * 6 }));
 })();
-const Snow: React.FC<{ strength?: number }> = ({ strength = 1 }) => {
+export const Snow: React.FC<{ strength?: number }> = ({ strength = 1 }) => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ pointerEvents: "none", opacity: strength }}>
@@ -185,14 +186,12 @@ export const BalkanikPromo2: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#000" }}>
     <Footage />
     <Sparkles />
-    <Snow strength={0.85} />
     <Hook />
     <Sequence durationInFrames={Math.round(CLIP * FPS)}>
       <Captions />
     </Sequence>
     <Sequence from={Math.round(CLIP * FPS)}>
       <EndCard />
-      <Snow />
     </Sequence>
     <Audio src={staticFile("footage/balkanik2-beat.wav")} volume={bedVolume} />
   </AbsoluteFill>
