@@ -7,6 +7,7 @@ import { InThisWorldEp1 } from "./films/inThisWorld/Episode";
 import { NumbersFilm } from "./films/numbers/Film";
 import { BalcanicPromo, FRAMES as BALCANIC_FRAMES } from "./edits/balcanic/Promo";
 import { BalkanikPromo2, FRAMES as BALKANIK2_FRAMES } from "./edits/balkanik2/Promo2";
+import { FRAMES as REVELION_FRAMES, RevelionPromo } from "./edits/revelion/Revelion";
 import { FRAMES as NUMBERS_FRAMES } from "./films/numbers/timeline";
 import { FRAMES as EP1_FRAMES } from "./films/inThisWorld/spec";
 import { FPS as FILM_FPS, FRAMES as FILM_FRAMES } from "./films/howItsMade";
@@ -58,6 +59,7 @@ export const RemotionRoot: React.FC = () => {
         />
       </Folder>
       <Folder name="Edits">
+        <Composition id="RevelionPromo" component={RevelionPromo} durationInFrames={REVELION_FRAMES} fps={30} width={1080} height={1920} />
         <Composition id="BalkanikPromo2" component={BalkanikPromo2} durationInFrames={BALKANIK2_FRAMES} fps={30} width={1080} height={1920} />
         <Composition id="BalcanicPromo" component={BalcanicPromo} durationInFrames={BALCANIC_FRAMES} fps={30} width={1080} height={1920} />
       </Folder>
