@@ -6,7 +6,7 @@ import { Mix } from "../film/synth.ts";
 
 const edl = JSON.parse(fs.readFileSync(path.join(ROOT, "src/edits/revelion/edl.json"), "utf8")) as { duration: number; words: { w: string; start: number }[] };
 const Y = edl.words.find((w) => w.w === "2027")!.start;
-const DUR = edl.duration + 2.4;
+const DUR = edl.duration + 4.8;
 const B = 60 / 126;
 const mix = new Mix(DUR);
 mix.pad(

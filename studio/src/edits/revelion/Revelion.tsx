@@ -13,7 +13,7 @@ import edl from "./edl.json";
 export const FPS = 30;
 const SEGMENTS = edl.segments as [number, number][];
 const CLIP = edl.duration;
-const END = 2.4;
+const END = 4.6; // long enough to read the offer (≈13 words)
 export const FRAMES = Math.round((CLIP + END) * FPS);
 
 type W = { w: string; start: number; end: number };
@@ -168,14 +168,28 @@ const Hook: React.FC = () => {
 const EndCard: React.FC = () => {
   const f = useCurrentFrame();
   const k = interpolate(f, [0, 12], [0, 1], { extrapolateRight: "clamp", easing: easeOut });
+  // offer lines land one after another
+  const line = (i: number) => interpolate(f, [8 + i * 6, 20 + i * 6], [0, 1], { ...clamp, easing: easeOut });
+  const row = (i: number, label: string, price: string) => (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 40, fontFamily: SANS, fontWeight: 700, fontSize: 48, color: "#fff", opacity: line(i), translate: `0px ${(1 - line(i)) * 20}px` }}>
+      <span>{label}</span>
+      <span style={{ color: GOLD }}>{price}</span>
+    </div>
+  );
   return (
-    <AbsoluteFill style={{ background: `rgba(10,4,8,${0.74 * k})`, backdropFilter: `blur(${14 * k}px)`, alignItems: "center", justifyContent: "center" }}>
+    <AbsoluteFill style={{ background: `rgba(10,4,8,${0.78 * k})`, backdropFilter: `blur(${16 * k}px)`, alignItems: "center", justifyContent: "center" }}>
       <div style={{ textAlign: "center", opacity: k, translate: `0px ${(1 - k) * 30}px` }}>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 60, letterSpacing: "0.3em", color: GOLD }}>REVELION</div>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 200, color: "#fff", lineHeight: 1, textShadow: `0 0 50px ${GOLD}66` }}>2027</div>
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56, color: "#fff", marginTop: 26, letterSpacing: "0.06em" }}>CLUB BALKANIK · CONSTANȚA</div>
-        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 66, color: GOLD, marginTop: 18 }}>live cu orchestra</div>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 46, color: "#fff", marginTop: 40, letterSpacing: "0.1em" }}>REZERVĂ-ȚI LOCUL!</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 56, letterSpacing: "0.3em", color: GOLD }}>REVELION</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 180, color: "#fff", lineHeight: 1, textShadow: `0 0 50px ${GOLD}66` }}>2027</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, color: GOLD, marginTop: 30, letterSpacing: "0.06em", opacity: line(0) }}>
+          BUFET · OPEN BAR · MANELE LIVE
+        </div>
+        <div style={{ width: 760, margin: "34px auto 0", display: "flex", flexDirection: "column", gap: 14 }}>
+          {row(1, "Până pe 6 decembrie", "450 RON")}
+          {row(2, "După 6 decembrie", "499 RON")}
+        </div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 50, color: "#fff", marginTop: 44, letterSpacing: "0.06em", opacity: line(3) }}>CLUB BALKANIK · CONSTANȚA</div>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 44, color: GOLD, marginTop: 22, letterSpacing: "0.1em", opacity: line(4) }}>REZERVĂ-ȚI LOCUL!</div>
       </div>
     </AbsoluteFill>
   );
