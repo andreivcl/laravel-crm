@@ -185,8 +185,8 @@ const EndCard: React.FC = () => {
           BUFET · OPEN BAR · MANELE LIVE
         </div>
         <div style={{ width: 760, margin: "34px auto 0", display: "flex", flexDirection: "column", gap: 14 }}>
-          {row(1, "Până pe 6 decembrie", "450 RON")}
-          {row(2, "După 6 decembrie", "499 RON")}
+          {row(1, "Cu rezervare", "499 RON")}
+          {row(2, "La intrare", "549 RON")}
         </div>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 50, color: "#fff", marginTop: 44, letterSpacing: "0.06em", opacity: line(3) }}>CLUB BALKANIK · CONSTANȚA</div>
         <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 44, color: GOLD, marginTop: 22, letterSpacing: "0.1em", opacity: line(4) }}>REZERVĂ-ȚI LOCUL!</div>
