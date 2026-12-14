@@ -174,6 +174,86 @@ export class Mix {
       this.add(this.idx(t0) + j, Math.sin(ph) * Math.exp(-tt * 5) * Math.min(1, tt / 0.004) * gain);
     }
   }
+  /** Glass clink: inharmonic partials with a little beating, plus the contact click. */
+  clink(t0: number, gain: number, pan = 0) {
+    const parts = [
+      [2380, 1, 5],
+      [2387, 0.6, 5.5],
+      [3770, 0.55, 8],
+      [5230, 0.35, 11],
+      [6980, 0.2, 15],
+    ];
+    for (let j = 0; j < 1.4 * SR; j++) {
+      const tt = j / SR;
+      let v = this.noise() * Math.exp(-tt * 900) * 0.5;
+      for (const [fr, g, d] of parts) v += Math.sin(TAU * fr * tt) * g * Math.exp(-tt * d);
+      this.add(this.idx(t0) + j, v * Math.min(1, tt / 0.001) * gain * 0.4, pan);
+    }
+  }
+  /** Firework crackle: sparse tiny noise bursts thinning out over `len`. */
+  crackle(t0: number, len: number, gain: number) {
+    const n = Math.round(len * 140);
+    for (let e = 0; e < n; e++) {
+      const at = t0 + len * Math.pow(this.rand(), 1.6);
+      const amp = (0.3 + 0.7 * this.rand()) * (1 - (at - t0) / len);
+      const pan = this.rand() * 1.6 - 0.8;
+      const d = 0.002 + 0.004 * this.rand();
+      let hp = 0;
+      let prev = 0;
+      for (let j = 0; j < d * 3 * SR; j++) {
+        const x = this.noise();
+        hp = 0.85 * (hp + x - prev);
+        prev = x;
+        this.add(this.idx(at) + j, hp * Math.exp(-j / (d * SR)) * amp * gain, pan);
+      }
+    }
+  }
+  /** Distant firework boom. */
+  boom(t0: number, gain: number, pan = 0) {
+    let ph = 0;
+    let lp = 0;
+    for (let j = 0; j < 0.9 * SR; j++) {
+      const tt = j / SR;
+      ph += (TAU * (55 + 40 * Math.exp(-tt * 18))) / SR;
+      lp += 0.05 * (this.noise() - lp);
+      this.add(this.idx(t0) + j, (Math.sin(ph) * Math.exp(-tt * 5) + lp * 3 * Math.exp(-tt * 7)) * Math.min(1, tt / 0.003) * gain, pan);
+    }
+  }
+  /** Champagne fizz: high hiss with micro-pops. */
+  fizz(t0: number, len: number, gain: number) {
+    let hp = 0;
+    let prev = 0;
+    for (let j = 0; j < len * SR; j++) {
+      const x = j / (len * SR);
+      const n = this.noise();
+      hp = 0.6 * (hp + n - prev);
+      prev = n;
+      const pop = this.rand() < 0.0015 ? 6 : 1;
+      this.add(this.idx(t0) + j, hp * pop * Math.min(1, x * 8) * Math.pow(1 - x, 1.5) * gain * 0.25, Math.sin(j / 3000) * 0.4);
+    }
+  }
+  /** Party popper: bright noise snap + thump. */
+  popper(t0: number, gain: number, pan = 0) {
+    let bp = 0;
+    let lp = 0;
+    for (let j = 0; j < 0.3 * SR; j++) {
+      const tt = j / SR;
+      const f = 2 * Math.sin((Math.PI * 2400) / SR);
+      lp += f * bp;
+      const hp = this.noise() - lp - 0.5 * bp;
+      bp += f * hp;
+      this.add(this.idx(t0) + j, (bp * Math.exp(-tt * 40) * 1.5 + Math.sin(TAU * 140 * tt) * Math.exp(-tt * 25) * 0.6) * gain, pan);
+    }
+  }
+  /** UI pop: quick pitch-drop blip. */
+  pop(t0: number, gain: number, pan = 0) {
+    let ph = 0;
+    for (let j = 0; j < 0.09 * SR; j++) {
+      const tt = j / SR;
+      ph += (TAU * (900 * Math.exp(-tt * 40) + 260)) / SR;
+      this.add(this.idx(t0) + j, Math.sin(ph) * Math.exp(-tt * 45) * Math.min(1, tt / 0.001) * gain, pan);
+    }
+  }
   /** Hard silences with 10 ms ramps. */
   silence(windows: { from: number; to: number }[]) {
     const ramp = Math.round(0.01 * SR);
