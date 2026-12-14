@@ -3,7 +3,6 @@ import { loadFont } from "@remotion/fonts";
 import React from "react";
 import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { rng } from "../../lib/loop";
-import { SANS, SERIF } from "../../overlay/KineticText";
 import glyphs from "./glyphs.json";
 
 /**
@@ -19,8 +18,14 @@ export const FPS = 30;
 const PLATE_FRAMES = 594;
 export const FRAMES = PLATE_FRAMES + 24; // short freeze on the last frame so the end card reads
 
-const CINZEL = "Cinzel";
-loadFont({ family: CINZEL, url: staticFile("fonts/Cinzel.ttf"), weight: "400 900" });
+// Luxury type system: Bodoni Moda (high-contrast didone) for display, its italic for the sign-off,
+// Montserrat with wide tracking for small text and subtitles. All SIL OFL, vendored in public/fonts.
+const DISPLAY = "Bodoni Moda";
+const LABEL = "Montserrat";
+loadFont({ family: DISPLAY, url: staticFile("fonts/BodoniModa.ttf"), weight: "400 900" });
+loadFont({ family: DISPLAY, url: staticFile("fonts/BodoniModa-Italic.ttf"), weight: "400 900", style: "italic" });
+loadFont({ family: LABEL, url: staticFile("fonts/Montserrat.ttf"), weight: "100 900" });
+const opsz = (n: number) => `"opsz" ${n}`;
 
 const GOLD = "#f5c84c";
 const GOLD_HI = "#fff1c2";
@@ -71,15 +76,16 @@ const CHUNK_END = [0.56, 0.98, 1.4, 1.86, 2.81, 3.62, 4.56, 5.5, 6.2, 7.47, 8.36
 const GoldText: React.FC<{ children: React.ReactNode; size: number; font?: string; weight?: number; spacing?: string; style?: React.CSSProperties }> = ({
   children,
   size,
-  font = SANS,
-  weight = 800,
-  spacing = "0.01em",
+  font = DISPLAY,
+  weight = 700,
+  spacing = "0.04em",
   style,
 }) => (
   <div
     style={{
       fontFamily: font,
       fontWeight: weight,
+      fontVariationSettings: opsz(size >= 150 ? 72 : 11),
       fontSize: size,
       letterSpacing: spacing,
       lineHeight: 1.02,
@@ -177,8 +183,9 @@ const Year: React.FC<{ t: number; f: number }> = ({ t, f }) => {
         x={G.xs[i]}
         y={G.base}
         style={{
-          fontFamily: CINZEL,
-          fontWeight: 700,
+          fontFamily: DISPLAY,
+          fontWeight: 600,
+          fontVariationSettings: opsz(96),
           fontSize: G.size,
           opacity: a * k,
           transformBox: "fill-box",
@@ -271,10 +278,11 @@ const Backdrop: React.FC<{ t: number }> = ({ t }) => {
           <span
             key={i}
             style={{
-              fontFamily: CINZEL,
-              fontWeight: 700,
-              fontSize: 112,
-              letterSpacing: "0.14em",
+              fontFamily: DISPLAY,
+              fontWeight: 500,
+              fontVariationSettings: opsz(72),
+              fontSize: 108,
+              letterSpacing: "0.2em",
               background: GOLD_GRAD,
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
@@ -444,7 +452,7 @@ const MysteryArtist: React.FC<{ t: number; f: number }> = ({ t, f }) => {
         <ellipse cx="150" cy="96" rx="64" ry="76" fill="url(#sil)" />
         <path d="M122,160 L178,160 L182,196 L118,196 Z" fill="url(#sil)" />
         <path d="M6,330 C8,246 56,206 150,196 C244,206 292,246 294,330 Z" fill="url(#sil)" />
-        <text x="150" y="140" textAnchor="middle" style={{ fontFamily: CINZEL, fontWeight: 900, fontSize: 118 }} fill="#1a1208" opacity={0.9} transform={`rotate(${Math.sin(f * 0.25) * 6} 150 100)`}>
+        <text x="150" y="140" textAnchor="middle" style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 128, fontVariationSettings: opsz(60) }} fill="#1a1208" opacity={0.9} transform={`rotate(${Math.sin(f * 0.25) * 6} 150 100)`}>
           ?
         </text>
       </svg>
@@ -485,7 +493,7 @@ const HandLabel: React.FC<{ t: number; a: number; b: number; x: number; y: numbe
         {align === "right" && <Emoji e={icon} size={70} />}
       </div>
       {small && (
-        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 44, letterSpacing: "0.12em", color: "#fff", textTransform: "uppercase", textShadow: "0 3px 0 #000, 0 6px 18px rgba(0,0,0,0.8)", marginTop: 6 }}>{small}</div>
+        <div style={{ fontFamily: LABEL, fontWeight: 600, fontSize: 34, letterSpacing: "0.34em", color: "#fff", textTransform: "uppercase", textShadow: "0 2px 4px rgba(0,0,0,0.9), 0 6px 18px rgba(0,0,0,0.8)", marginTop: 10 }}>{small}</div>
       )}
     </div>
   );
@@ -627,10 +635,10 @@ const Logo: React.FC<{ k: number; size: number; sparks?: number; f: number }> = 
             <circle key={i} cx={x} cy={i === 1 ? 52 : 58} r={5.5} fill="url(#lg)" />
           ))}
         </g>
-        <text x="150" y="214" textAnchor="middle" style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: 150 }} fill="url(#lg)" opacity={letter}>
+        <text x="150" y="214" textAnchor="middle" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 168, fontVariationSettings: opsz(96) }} fill="url(#lg)" opacity={letter}>
           B
         </text>
-        <text x="150" y="330" textAnchor="middle" style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: 38, letterSpacing: 9 }} fill="url(#lg)" opacity={name}>
+        <text x="150" y="330" textAnchor="middle" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 36, letterSpacing: 10, fontVariationSettings: opsz(24) }} fill="url(#lg)" opacity={name}>
           BALKANIK
         </text>
       </svg>
@@ -711,25 +719,25 @@ const Ticket: React.FC<{ t: number; f: number }> = ({ t, f }) => {
         {showFront ? (
           <div style={{ position: "absolute", inset: 0, display: "flex" }}>
             <div style={{ width: W_ - 230, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 26, letterSpacing: "0.32em", color: GOLD }}>REVELION 2027 · BALKANIK</div>
-              <GoldText size={128} font={CINZEL} weight={800} spacing="0" style={{ marginTop: 4 }}>
+              <div style={{ fontFamily: LABEL, fontWeight: 600, fontSize: 22, letterSpacing: "0.42em", color: GOLD }}>REVELION 2027 · BALKANIK</div>
+              <GoldText size={116} font={LABEL} weight={600} spacing="0.02em" style={{ marginTop: 6 }}>
                 499 RON
               </GoldText>
-              <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 32, color: "#fff", marginTop: 2 }}>/ persoană · până pe 31.12.2026</div>
+              <div style={{ fontFamily: LABEL, fontWeight: 500, fontSize: 26, letterSpacing: "0.12em", color: "#fff", marginTop: 4 }}>/ PERSOANĂ · PÂNĂ PE 31.12.2026</div>
             </div>
             <div style={{ width: 230, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, letterSpacing: "0.16em", color: "#fff" }}>LA INTRARE</div>
-              <GoldText size={78} font={CINZEL} weight={800} spacing="0">
+              <div style={{ fontFamily: LABEL, fontWeight: 600, fontSize: 20, letterSpacing: "0.3em", color: "#fff" }}>LA INTRARE</div>
+              <GoldText size={74} font={LABEL} weight={600} spacing="0">
                 549
               </GoldText>
-              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, letterSpacing: "0.2em", color: GOLD }}>RON</div>
+              <div style={{ fontFamily: LABEL, fontWeight: 600, fontSize: 22, letterSpacing: "0.34em", color: GOLD }}>RON</div>
             </div>
             <div style={{ position: "absolute", inset: 0, background: `linear-gradient(110deg, rgba(255,255,255,0) ${shine * 140 - 30}%, rgba(255,245,220,0.35) ${shine * 140 - 15}%, rgba(255,255,255,0) ${shine * 140}%)`, mixBlendMode: "screen" }} />
           </div>
         ) : (
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 30, transform: "scaleX(-1)" }}>
             <Emoji e="🎟️" size={110} />
-            <GoldText size={170} font={CINZEL} weight={900}>
+            <GoldText size={180} weight={800}>
               ?
             </GoldText>
           </div>
@@ -827,13 +835,14 @@ const Subtitles: React.FC<{ t: number }> = ({ t }) => {
             <span
               key={j}
               style={{
-                fontFamily: SANS,
-                fontWeight: 900,
-                fontSize: 72,
+                fontFamily: LABEL,
+                fontWeight: 700,
+                fontSize: 60,
+                letterSpacing: "0.04em",
                 textTransform: "uppercase",
                 color: on ? GOLD : "#ffffff",
                 opacity: said ? 1 : 0.55,
-                WebkitTextStroke: "10px #000",
+                WebkitTextStroke: "7px rgba(0,0,0,0.85)",
                 paintOrder: "stroke fill",
                 textShadow: on ? `0 0 24px ${GOLD}99, 0 6px 0 #000` : "0 6px 0 #000",
                 scale: on ? "1.06" : "1",
@@ -864,18 +873,18 @@ const EndCard: React.FC<{ t: number }> = ({ t }) => {
         {row(
           0,
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <span style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 70, color: GOLD_HI, textShadow: "0 4px 18px rgba(0,0,0,0.8)" }}>Ne vedem la miezul nopții</span>
+            <span style={{ fontFamily: DISPLAY, fontStyle: "italic", fontWeight: 500, fontVariationSettings: opsz(40), fontSize: 68, color: GOLD_HI, textShadow: "0 4px 18px rgba(0,0,0,0.8)" }}>Ne vedem la miezul nopții</span>
             <Emoji e="🥂" size={60} />
           </div>,
         )}
-        {row(1, <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 34, letterSpacing: "0.34em", color: "#fff", marginTop: 14 }}>REZERVĂRI</div>)}
+        {row(1, <div style={{ fontFamily: LABEL, fontWeight: 600, fontSize: 28, letterSpacing: "0.5em", color: "#fff", marginTop: 18 }}>REZERVĂRI</div>)}
         {row(
           2,
-          <GoldText size={96} spacing="0.02em">
+          <GoldText size={88} font={LABEL} weight={600} spacing="0.04em">
             0745 755 454
           </GoldText>,
         )}
-        {row(3, <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 38, color: "#fff", textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>Aleea Ciuleandra 17 · Constanța</div>)}
+        {row(3, <div style={{ fontFamily: LABEL, fontWeight: 500, fontSize: 28, letterSpacing: "0.24em", color: "#fff", textTransform: "uppercase", textShadow: "0 3px 12px rgba(0,0,0,0.9)" }}>Aleea Ciuleandra 17 · Constanța</div>)}
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -913,7 +922,7 @@ export const Revelion27: React.FC<{ debugNoPlate?: boolean }> = ({ debugNoPlate 
 
       {/* top texts */}
       <TopText t={t} a={0.2} b={1.9} y={150}>
-        <GoldText size={84}>Unde ești la 00:00?</GoldText>
+        <GoldText size={74}>Unde ești la 00:00?</GoldText>
       </TopText>
       <TopText t={t} a={8.3} b={9.5} y={160}>
         <Emoji e="✨" size={76} />
