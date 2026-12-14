@@ -936,7 +936,7 @@ export const Revelion27: React.FC<{ debugNoPlate?: boolean }> = ({ debugNoPlate 
       <Ticket t={t} f={f} />
       <Subtitles t={t} />
       <EndCard t={t} />
-      <Audio src={staticFile("footage/rev27/sfx.wav")} volume={0.55} />
+      <Audio src={staticFile("footage/rev27/sfx.wav")} volume={0.22} /> {/* preview level; final mix: scripts/edit/revelion27-mix.sh */}
     </AbsoluteFill>
   );
 };
