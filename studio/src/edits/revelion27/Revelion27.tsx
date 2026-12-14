@@ -1,7 +1,7 @@
 import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 import React from "react";
-import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Freeze, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { rng } from "../../lib/loop";
 import glyphs from "./glyphs.json";
 
@@ -301,7 +301,7 @@ const Backdrop: React.FC<{ t: number }> = ({ t }) => {
   );
   return (
     <AbsoluteFill style={{ opacity: 0.42, filter: "drop-shadow(0 0 18px rgba(245,200,76,0.35))" }}>
-      {line("REVELION", 318, 2.35)}
+      <div style={{ opacity: 1 - ramp(t, 15.95, 16.4) }}>{line("REVELION", 318, 2.35)}</div>
       {line("BALKANIK", 812, 2.55)}
     </AbsoluteFill>
   );
@@ -587,86 +587,84 @@ const TopText: React.FC<{ t: number; a: number; b: number; children: React.React
   );
 };
 
-/** Balkanik logo, redrawn as vector from the club poster: ring with a gap, crown, serif B, name. */
-const Logo: React.FC<{ k: number; size: number; sparks?: number; f: number }> = ({ k, size, sparks = 0, f }) => {
-  const ring = ramp(k, 0, 0.7, easeInOut);
-  const crown = ramp(k, 0.35, 0.8, back);
-  const letter = ramp(k, 0.25, 0.75);
-  const name = ramp(k, 0.55, 1);
-  const C = 2 * Math.PI * 118;
+/** The club's own logo (PNG cut from the file the client sent): "full" has the name + tagline, "emblem" is ring + crown + B. */
+const LOGO = { full: { src: "footage/rev27/logo_full.png", ar: 925 / 845 }, emblem: { src: "footage/rev27/logo_emblem.png", ar: 645 / 680 } };
+const Logo: React.FC<{ k: number; width: number; variant: "full" | "emblem"; sparks?: number; f: number; t: number }> = ({ k, width, variant, sparks = 0, f, t }) => {
+  const L = LOGO[variant];
+  const h = width * L.ar;
+  const inK = ramp(k, 0, 1, back);
+  const shine = interpolate((t * 0.45) % 1.6, [0, 1], [-0.3, 1.3]);
+  const url = `url(${staticFile(L.src)})`;
   return (
-    <div style={{ position: "relative", width: size, height: size * 1.2 }}>
+    <div style={{ position: "relative", width, height: h, opacity: Math.min(1, k * 2), scale: `${0.75 + 0.25 * inK}`, filter: `blur(${(1 - Math.min(1, k * 1.6)) * 12}px)` }}>
+      <div style={{ position: "absolute", left: -width * 0.25, top: -h * 0.2, width: width * 1.5, height: h * 1.4, background: "radial-gradient(ellipse, rgba(0,0,0,0.72), rgba(0,0,0,0) 66%)" }} />
       {sparks > 0 &&
-        new Array(16).fill(0).map((_, i) => {
-          const an = (i / 16) * 360 + f * 0.6;
-          const len = 60 + 50 * Math.abs(Math.sin(i * 1.7 + f * 0.2));
+        new Array(18).fill(0).map((_, i) => {
+          const an = (i / 18) * 360 + f * 0.6;
+          const len = (0.25 + 0.2 * Math.abs(Math.sin(i * 1.7 + f * 0.2))) * width;
           return (
             <div
               key={i}
               style={{
                 position: "absolute",
-                left: size / 2,
-                top: size * 0.45,
-                width: len * (size / 300),
+                left: width / 2,
+                top: width * (variant === "full" ? 0.42 : 0.5),
+                width: len,
                 height: 3,
                 transformOrigin: "0 50%",
                 rotate: `${an}deg`,
-                translate: `${(size / 300) * 150}px 0`,
+                translate: `${width * 0.48}px 0`,
                 background: `linear-gradient(90deg, ${GOLD_HI}, rgba(245,200,76,0))`,
                 opacity: sparks * (0.5 + 0.5 * Math.sin(i * 2.3 + f * 0.5)),
               }}
             />
           );
         })}
-      <svg width={size} height={size * 1.2} viewBox="0 0 300 360" style={{ position: "absolute", overflow: "visible", filter: "drop-shadow(0 0 14px rgba(245,200,76,0.55)) drop-shadow(0 6px 10px rgba(0,0,0,0.7))" }}>
-        <defs>
-          <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff3c8" />
-            <stop offset="0.5" stopColor="#e6b552" />
-            <stop offset="1" stopColor="#a8741f" />
-          </linearGradient>
-        </defs>
-        <circle cx="150" cy="150" r="118" fill="rgba(10,6,2,0.55)" opacity={ring} />
-        <circle cx="150" cy="150" r="118" fill="none" stroke="url(#lg)" strokeWidth="6" strokeDasharray={`${C * 0.9 * ring} ${C}`} transform="rotate(-118 150 150)" strokeLinecap="round" />
-        <circle cx={150 + 118 * Math.cos((-128 * Math.PI) / 180)} cy={150 + 118 * Math.sin((-128 * Math.PI) / 180)} r={9} fill="url(#lg)" opacity={ring} />
-        <g opacity={crown} transform={`translate(0 ${(1 - crown) * -30})`}>
-          <path d="M112,92 L118,62 L133,80 L150,56 L167,80 L182,62 L188,92 Z" fill="url(#lg)" />
-          {[118, 150, 182].map((x, i) => (
-            <circle key={i} cx={x} cy={i === 1 ? 52 : 58} r={5.5} fill="url(#lg)" />
-          ))}
-        </g>
-        <text x="150" y="214" textAnchor="middle" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 168, fontVariationSettings: opsz(96) }} fill="url(#lg)" opacity={letter}>
-          B
-        </text>
-        <text x="150" y="330" textAnchor="middle" style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 36, letterSpacing: 10, fontVariationSettings: opsz(24) }} fill="url(#lg)" opacity={name}>
-          BALKANIK
-        </text>
-      </svg>
+      <Img src={staticFile(L.src)} style={{ position: "absolute", width, height: h, filter: "drop-shadow(0 0 16px rgba(245,200,76,0.45)) drop-shadow(0 6px 10px rgba(0,0,0,0.7))" }} />
+      {/* light sweep, masked by the logo itself */}
+      <div
+        style={{
+          position: "absolute",
+          width,
+          height: h,
+          WebkitMaskImage: url,
+          maskImage: url,
+          WebkitMaskSize: "100% 100%",
+          maskSize: "100% 100%",
+          background: `linear-gradient(110deg, rgba(255,255,255,0) ${shine * 100 - 12}%, rgba(255,250,230,0.85) ${shine * 100}%, rgba(255,255,255,0) ${shine * 100 + 12}%)`,
+          mixBlendMode: "screen",
+        }}
+      />
     </div>
   );
 };
 
-/** Logo: big with sparks on the first cut, then it parks in the top-left corner; big again at the end. */
+/** Logo: big with sparks on the first cut, then the emblem parks in the top-left corner; big again at the end. */
 const LogoTrack: React.FC<{ t: number; f: number }> = ({ t, f }) => {
   if (t < 1.93) return null;
-  const intro = ramp(t, 1.93, 2.75, Easing.linear);
-  const park = ramp(t, 2.3, 2.75, easeInOut);
+  const intro = ramp(t, 1.93, 2.5, Easing.linear);
+  const park = ramp(t, 2.55, 3.0, easeInOut);
   const leave = ramp(t, 15.9, 16.15);
-  const finale = ramp(t, 16.1, 16.9);
+  const finale = ramp(t, 16.1, 16.8, Easing.linear);
   if (finale > 0) {
     return (
-      <AbsoluteFill style={{ alignItems: "center", top: 120 }}>
-        <Logo k={finale} size={300} sparks={1 - ramp(t, 17.0, 18.0) * 0.6} f={f} />
+      <AbsoluteFill style={{ alignItems: "center", top: 95 }}>
+        <Logo k={finale} width={360} variant="full" sparks={1 - ramp(t, 17.0, 18.0) * 0.6} f={f} t={t} />
       </AbsoluteFill>
     );
   }
   const aside = Math.max(life(t, 8.2, 11.5, 0.15, 0.2), life(t, 13.8, 16.1, 0.15, 0.2));
-  const size = interpolate(park, [0, 1], [280, 120]);
-  const x = interpolate(park, [0, 1], [540 - 140, 48]);
-  const y = interpolate(park, [0, 1], [130, 120]);
+  const width = interpolate(park, [0, 1], [330, 118]);
+  const x = interpolate(park, [0, 1], [540 - 165, 44]);
+  const y = interpolate(park, [0, 1], [110, 118]);
   return (
     <div style={{ position: "absolute", left: x, top: y, opacity: (1 - leave) * (1 - aside * park) }}>
-      <Logo k={intro * 1.4} size={size} sparks={1 - park} f={f} />
+      <div style={{ position: "absolute", opacity: 1 - park }}>
+        <Logo k={intro} width={width} variant="full" sparks={1 - park} f={f} t={t} />
+      </div>
+      <div style={{ position: "absolute", opacity: park, top: width * 0.02 }}>
+        <Logo k={1} width={width} variant="emblem" f={f} t={t} />
+      </div>
     </div>
   );
 };
