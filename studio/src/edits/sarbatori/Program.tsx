@@ -8,7 +8,7 @@ import { rng } from "../../lib/loop";
  * Layout keeps clear of the bottom quarter (y > 1440) and the right edge (TikTok / Reels UI).
  */
 export const FPS = 30;
-const CLIP_FRAMES = 359;
+const CLIP_FRAMES = 360;
 export const FRAMES = 360;
 
 const DISPLAY = "Bodoni Moda";
